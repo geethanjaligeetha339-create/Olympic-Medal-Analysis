@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Olympic Medal Analysis</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+    color: #333;
+}
+
+.container {
+    width: 80%;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏅 Olympic Medal Analysis Dashboard</h1>
+
+<div class="container">
+    <canvas id="barChart"></canvas>
+</div>
+
+<div class="container">
+    <canvas id="stackedChart"></canvas>
+</div>
+
+<div class="container">
+    <canvas id="lineChart"></canvas>
+</div>
+
+<script>
+// -----------------------------
+// Sample Olympic Data
+// -----------------------------
+const data = [
+    { country: "India", year: 2012, gold: 0, silver: 2, bronze: 4 },
+    { country: "USA", year: 2012, gold: 46, silver: 28, bronze: 29 },
+    { country: "China", year: 2012, gold: 38, silver: 27, bronze: 23 },
+    { country: "India", year: 2016, gold: 0, silver: 1, bronze: 1 },
+    { country: "USA", year: 2016, gold: 46, silver: 37, bronze: 38 },
+    { country: "China", year: 2016, gold: 26, silver: 18, bronze: 26 }
+];
+
+// -----------------------------
+// Process Data (Country Totals)
+// -----------------------------
+const countryTotals = {};
+
+data.forEach(d => {
+    const total = d.gold + d.silver + d.bronze;
+
+    if (!countryTotals[d.country]) {
+        countryTotals[d.country] = { gold: 0, silver: 0, bronze: 0, total: 0 };
+    }
+
+    countryTotals[d.country].gold += d.gold;
+    countryTotals[d.country].silver += d.silver;
+    countryTotals[d.country].bronze += d.bronze;
+    countryTotals[d.country].total += total;
+});
+
+const countries = Object.keys(countryTotals);
+const totals = countries.map(c => countryTotals[c].total);
+const golds = countries.map(c => countryTotals[c].gold);
+const silvers = countries.map(c => countryTotals[c].silver);
+const bronzes = countries.map(c => countryTotals[c].bronze);
+
+// -----------------------------
+// Bar Chart (Total Medals)
+// -----------------------------
+new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+        labels: countries,
+        datasets: [{
+            label: "Total Medals",
+            data: totals
+        }]
+    }
+});
+
+// -----------------------------
+// Stacked Bar Chart
+// -----------------------------
+new Chart(document.getElementById("stackedChart"), {
+    type: "bar",
+    data: {
+        labels: countries,
+        datasets: [
+            { label: "Gold", data: golds },
+            { label: "Silver", data: silvers },
+            { label: "Bronze", data: bronzes }
+        ]
+    },
+    options: {
+        scales: {
+            x: { stacked: true },
+            y: { stacked: true }
+        }
+    }
+});
+
+// -----------------------------
+// Year-wise Trend
+// -----------------------------
+const yearTotals = {};
+
+data.forEach(d => {
+    const total = d.gold + d.silver + d.bronze;
+
+    if (!yearTotals[d.year]) {
+        yearTotals[d.year] = 0;
+    }
+
+    yearTotals[d.year] += total;
+});
+
+new Chart(document.getElementById("lineChart"), {
+    type: "line",
+    data: {
+        labels: Object.keys(yearTotals),
+        datasets: [{
+            label: "Total Medals by Year",
+            data: Object.values(yearTotals),
+            fill: false
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
